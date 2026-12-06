@@ -1,0 +1,77 @@
+openapi: 3.0.3
+info:
+  title: JSONPlaceholder — Posts
+  version: "1.0"
+  description: >
+    Фрагмент спецификации публичного сервиса JSONPlaceholder (ресурс /posts),
+    составленный по https://jsonplaceholder.typicode.com/guide/.
+    Запись данных не сохраняется: POST/PUT/DELETE лишь имитируются.
+servers:
+  - url: https://jsonplaceholder.typicode.com
+paths:
+  /posts:
+    get:
+      summary: List posts (optionally filtered by user)
+      parameters:
+        - name: userId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Array of posts (100 in total; 10 per user for userId 1..10)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Post" }
+    post:
+      summary: Create a post (fake, not persisted)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewPost" }
+      responses:
+        "201":
+          description: Created post echoing the request with a new id (always 101)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Post" }
+  /posts/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      summary: Get a post by id (valid ids are 1..100)
+      responses:
+        "200":
+          description: The post
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Post" }
+        "404":
+          description: Post not found; the body is an empty JSON object {}
+          content:
+            application/json:
+              schema: { type: object, maxProperties: 0 }
+components:
+  schemas:
+    NewPost:
+      type: object
+      required: [title, body, userId]
+      properties:
+        title: { type: string }
+        body: { type: string }
+        userId: { type: integer }
+    Post:
+      type: object
+      required: [userId, id, title, body]
+      additionalProperties: false
+      properties:
+        userId: { type: integer }
+        id: { type: integer }
+        title: { type: string }
+        body: { type: string }
